@@ -46,7 +46,7 @@ function Routing({ data, call, reload }) {
     <section className="card">
       <div className="row-between"><h3>Supplier routing</h3><span className="small muted">{routed} of {topups.length} top-up games routed</span></div>
       <p className="small muted">Pick where each top-up is bought. Product IDs come from your supplier dashboard
-        (Smile.one: <code>slug:productid</code>, e.g. <code>mobilelegends:13</code>; UniPin: <code>GAME_CODE:denomination_id</code>).
+        (Shop2Topup: the <code>sub_category_id</code>; Smile.one: <code>slug:productid</code>, e.g. <code>mobilelegends:13</code>; UniPin: <code>GAME_CODE:denomination_id</code>).
         In live mode, unrouted items go to the manual queue.</p>
       <div className="supplier-row">
         {Object.entries(data.suppliers).filter(([k]) => k !== "manual").map(([k, s]) => (
@@ -73,7 +73,7 @@ function Routing({ data, call, reload }) {
               <option value="">Not routed</option>
               {Object.entries(data.suppliers).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}
             </select></td>
-            <td><input value={val(i.sku).product} disabled={!["smile", "unipin"].includes(val(i.sku).supplier)} placeholder={val(i.sku).supplier === "unipin" ? "MLBBD_PH:123" : "mobilelegends:13"} onChange={(e) => set(i.sku, { product: e.target.value })} /></td>
+            <td><input value={val(i.sku).product} disabled={!["smile", "unipin", "s2t"].includes(val(i.sku).supplier)} placeholder={{ unipin: "MLBBD_PH:123", s2t: "sub_category_id" }[val(i.sku).supplier] || "mobilelegends:13"} onChange={(e) => set(i.sku, { product: e.target.value })} /></td>
           </tr>
         ))}</tbody>
       </table>

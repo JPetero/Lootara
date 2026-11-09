@@ -14,6 +14,20 @@ export default function ProductView({ game, paused }) {
   const [region, setRegion] = useState(game.regions[0]);
   const [fields, setFields] = useState({});
   const [err, setErr] = useState("");
+  const [who, setWho] = useState(null); // { name } | { error } | "loading"
+  const ready = game.fields.length > 0 && game.fields.every((f) => String(fields[f.key] || "").trim());
+  useEffect(() => {
+    setWho(null);
+    if (!ready || paused) return;
+    const t = setTimeout(async () => {
+      setWho("loading");
+      try {
+        const j = await (await fetch("/api/player", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sku, fields }) })).json();
+        setWho(j.supported === false ? null : j.name ? { name: j.name } : { error: j.error || "Player not found." });
+      } catch { setWho(null); }
+    }, 700);
+    return () => clearTimeout(t);
+  }, [JSON.stringify(fields), sku]); // eslint-disable-line
   const params = useSearchParams();
   useEffect(() => {
     const s = params.get("sku");
@@ -72,6 +86,9 @@ export default function ProductView({ game, paused }) {
                     </label>
                   ))}
                 </div>
+                {who === "loading" && <p className="small muted player-check">Checking player...</p>}
+                {who?.name && <p className="small player-check ok">&#10003; Player: <b>{who.name}</b></p>}
+                {who?.error && <p className="small player-check bad">{who.error}</p>}
                 <p className="small muted">Find this in your in-game profile. Double-check it, because top-ups can't be reversed.</p>
               </section>
             )}
