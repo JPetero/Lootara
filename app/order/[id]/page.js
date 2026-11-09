@@ -10,6 +10,7 @@ const STATUS = {
   pending: ["Awaiting payment", "We're waiting for confirmation from your payment provider."],
   paid: ["Payment received", "Delivering your items…"],
   review: ["Quick security check", "First large order on this email. A team member will release it shortly (usually under 15 minutes)."],
+  processing: ["Topping up your account", "Our team is crediting your account now. This usually takes under 15 minutes."],
   delivered: ["Delivered!", "Enjoy your loot. A copy has been sent to your email."],
   failed: ["Order failed", "You have not been charged, or a refund is on the way."],
   expired: ["Order expired", "This order was not paid in time. Any points you used have been returned."],
@@ -22,7 +23,7 @@ export default async function OrderPage({ params, searchParams }) {
   if (!o) notFound();
   const [title, sub] = STATUS[o.status];
   const steps = ["pending", "paid", "delivered"];
-  const at = o.status === "review" ? 1 : steps.indexOf(o.status);
+  const at = ["review", "processing"].includes(o.status) ? 1 : steps.indexOf(o.status);
 
   return (
     <div className="wrap narrow page">

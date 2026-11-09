@@ -32,6 +32,83 @@ function PromoAdmin({ promos, call, reload, pointsOutstanding }) {
   );
 }
 
+function Routing({ data, call, reload }) {
+  const topups = GAMES.filter((g) => g.delivery === "topup");
+  const [slug, setSlug] = useState(topups[0].slug);
+  const [draft, setDraft] = useState({});
+  const [msg, setMsg] = useState("");
+  const g = topups.find((x) => x.slug === slug);
+  const val = (sku) => draft[sku] ?? data.routes[sku] ?? { supplier: "", product: "" };
+  const set = (sku, patch) => setDraft({ ...draft, [sku]: { ...val(sku), ...patch } });
+  const allTo = (supplier) => setDraft(Object.fromEntries(g.items.map((i) => [i.sku, { ...val(i.sku), supplier }])));
+  const routed = topups.filter((t) => t.items.some((i) => data.routes[i.sku]?.supplier)).length;
+  return (
+    <section className="card">
+      <div className="row-between"><h3>Supplier routing</h3><span className="small muted">{routed} of {topups.length} top-up games routed</span></div>
+      <p className="small muted">Pick where each top-up is bought. Product IDs come from your supplier dashboard
+        (Smile.one: <code>slug:productid</code>, e.g. <code>mobilelegends:13</code>; UniPin: <code>GAME_CODE:denomination_id</code>).
+        In live mode, unrouted items go to the manual queue.</p>
+      <div className="supplier-row">
+        {Object.entries(data.suppliers).filter(([k]) => k !== "manual").map(([k, s]) => (
+          <span key={k} className="supplier-chip">
+            <b>{s.label}</b> <span className={`pill ${s.configured ? "delivered" : ""}`}>{s.configured ? "keys set" : "no keys"}</span>
+            <button className="btn ghost sm" onClick={async () => setMsg(`${s.label}: ${(await call("POST", { action: "testSupplier", supplier: k })).result}`)}>Test connection</button>
+          </span>
+        ))}
+      </div>
+      {msg && <p className="small accent">{msg}</p>}
+      <div className="field-row">
+        <select value={slug} onChange={(e) => { setSlug(e.target.value); setDraft({}); }}>
+          {topups.map((t) => <option key={t.slug} value={t.slug}>{t.name}</option>)}
+        </select>
+        <span className="small muted">Set all to:</span>
+        {Object.entries(data.suppliers).map(([k, s]) => <button key={k} className="btn ghost sm" onClick={() => allTo(k)}>{s.label.split(" ")[0]}</button>)}
+      </div>
+      <table className="table">
+        <thead><tr><th>Item</th><th>Supplier</th><th>Supplier product ID</th></tr></thead>
+        <tbody>{g.items.map((i) => (
+          <tr key={i.sku}>
+            <td>{i.label}</td>
+            <td><select value={val(i.sku).supplier} onChange={(e) => set(i.sku, { supplier: e.target.value })}>
+              <option value="">Not routed</option>
+              {Object.entries(data.suppliers).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}
+            </select></td>
+            <td><input value={val(i.sku).product} disabled={!["smile", "unipin"].includes(val(i.sku).supplier)} placeholder={val(i.sku).supplier === "unipin" ? "MLBBD_PH:123" : "mobilelegends:13"} onChange={(e) => set(i.sku, { product: e.target.value })} /></td>
+          </tr>
+        ))}</tbody>
+      </table>
+      <button className="btn primary" disabled={!Object.keys(draft).length} onClick={async () => { await call("POST", { action: "setRoutes", routes: draft }); setDraft({}); setMsg(`Saved routing for ${g.name}`); reload(); }}>Save {g.name}</button>
+    </section>
+  );
+}
+
+function ManualQueue({ orders, call, reload }) {
+  const queue = orders.filter((o) => o.status === "processing");
+  const [notes, setNotes] = useState({});
+  if (!queue.length) return null;
+  return (
+    <section className="card queue">
+      <h3>To deliver by hand ({queue.length})</h3>
+      <p className="small muted">Top these up on your supplier site, paste their transaction number, then press Delivered. The customer gets the receipt and points.</p>
+      {queue.map((o) => (
+        <div key={o.id} className="queue-item">
+          <div>
+            {o.lines.filter((l) => l.delivery === "topup").map((l, n) => (
+              <div key={n}><b>{l.qty}x {l.label}</b> &middot; {l.gameName} &rarr; <code className="copyable" title="Click to copy" onClick={() => navigator.clipboard?.writeText(Object.values(l.fields).join(" "))}>{Object.entries(l.fields).map(([k, v]) => `${k}: ${v}`).join("  ")}</code> <span className="muted small">({l.region})</span></div>
+            ))}
+            <div className="small muted">{o.id} &middot; {o.email} &middot; {new Date(o.createdAt).toLocaleString()}</div>
+          </div>
+          <div className="queue-actions">
+            <input placeholder="Supplier txn #" value={notes[o.id] || ""} onChange={(e) => setNotes({ ...notes, [o.id]: e.target.value })} />
+            <button className="btn primary sm" onClick={async () => { await call("POST", { action: "completeManual", id: o.id, note: notes[o.id] }); reload(); }}>Delivered</button>
+            <button className="btn ghost sm" title="Try the routed supplier again" onClick={async () => { await call("POST", { action: "approve", id: o.id }); reload(); }}>Retry API</button>
+          </div>
+        </div>
+      ))}
+    </section>
+  );
+}
+
 export default function Admin() {
   const [key, setKey] = useState("");
   const [data, setData] = useState(null);
@@ -68,8 +145,11 @@ export default function Admin() {
         <div className="card"><span className="muted small">Orders</span><div className="big">{data.stats.orders}</div></div>
         <div className="card"><span className="muted small">Customers</span><div className="big">{data.stats.customers}</div></div>
         <div className="card"><span className="muted small">Needs review</span><div className="big accent">{data.stats.review}</div></div>
+        <div className="card"><span className="muted small">To deliver</span><div className="big accent">{data.stats.processing}</div></div>
       </div>
 
+      <ManualQueue orders={data.orders} call={call} reload={load} />
+      <Routing data={data} call={call} reload={load} />
       <PromoAdmin promos={data.promos} call={call} reload={load} pointsOutstanding={data.pointsOutstanding} />
 
       <section className="card">

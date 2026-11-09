@@ -1,6 +1,7 @@
 import { read, tx, newId } from "@/lib/db";
 import crypto from "node:crypto";
-import { approve } from "@/lib/orders";
+import { approve, completeManual } from "@/lib/orders";
+import { SUPPLIERS } from "@/lib/suppliers";
 import { limited } from "@/lib/ratelimit";
 
 // In live mode a real ADMIN_KEY (16+ chars) is mandatory; the dev default is refused.
@@ -28,11 +29,14 @@ export async function GET(req) {
           orders: db.orders.length,
           delivered: delivered.length,
           review: db.orders.filter((o) => o.status === "review").length,
+          processing: db.orders.filter((o) => o.status === "processing").length,
           customers: new Set(db.orders.map((o) => o.email)).size,
         },
         stock,
         promos: db.promos || [],
         paused: db.paused || [],
+        routes: db.routes || {},
+        suppliers: Object.fromEntries(Object.entries(SUPPLIERS).map(([k, s]) => [k, { label: s.label, configured: s.configured ? s.configured() : true }])),
         pointsOutstanding: Object.values(db.points || {}).reduce((s, n) => s + n, 0),
       };
     }),
@@ -55,6 +59,23 @@ export async function POST(req) {
       else db.promos.push({ ...data, uses: 0, createdAt: new Date().toISOString() });
     });
     return Response.json({ ok: true });
+  }
+  if (body.action === "completeManual") return Response.json(await completeManual(body.id, body.note));
+  if (body.action === "setRoutes") {
+    // body.routes: { sku: { supplier, product } }; an empty supplier clears the route
+    await tx((db) => {
+      db.routes ??= {};
+      for (const [sku, r] of Object.entries(body.routes || {})) {
+        if (!r?.supplier) delete db.routes[sku];
+        else db.routes[sku] = { supplier: String(r.supplier), product: String(r.product || "").trim() };
+      }
+    });
+    return Response.json({ ok: true });
+  }
+  if (body.action === "testSupplier") {
+    const s = SUPPLIERS[body.supplier];
+    if (!s?.test) return Response.json({ result: "Nothing to test for this supplier." });
+    try { return Response.json({ result: await s.test() }); } catch (e) { return Response.json({ result: `Failed: ${e.message}` }); }
   }
   if (body.action === "setPaused") {
     const slug = String(body.slug || "");

@@ -272,7 +272,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); box-sha
 .faq p { animation: rise .4s var(--ease); }
 
 /* Admin */
-.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 20px 0; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin: 20px 0; }
 .stats .card { margin: 0; }
 .table { width: 100%; border-collapse: collapse; font-size: .85rem; }
 .table th, .table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -472,3 +472,17 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 .recent-chip { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; padding: 7px 12px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); font-size: 13px; transition: transform .25s, border-color .25s, background .25s; }
 .recent-chip:hover { transform: translateY(-2px); border-color: hsl(var(--h) 80% 60% / .6); background: hsl(var(--h) 80% 50% / .12); }
 .recent-dot { width: 8px; height: 8px; border-radius: 50%; background: hsl(var(--h) 85% 60%); box-shadow: 0 0 10px hsl(var(--h) 85% 60%); }
+
+/* ---------- suppliers / manual queue ---------- */
+.pill.processing { color: #7cc4ff; border-color: #7cc4ff55; }
+.status-hero.processing .status-icon { color: #7cc4ff; }
+.supplier-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+.supplier-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.04); }
+.queue { border-color: #7cc4ff55; }
+.queue-item { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 0; border-top: 1px solid var(--line); }
+.queue-actions { display: flex; gap: 6px; align-items: center; }
+.queue-actions input { width: 150px; }
+.copyable { cursor: copy; }
+@media (max-width: 640px) { .queue-actions { width: 100%; } .queue-actions input { flex: 1; } }
+.field-row > .btn.sm, .field-row > .small { flex: 0 0 auto; min-width: 0; align-self: center; }
+.table select, .table input { width: 100%; min-width: 120px; }
