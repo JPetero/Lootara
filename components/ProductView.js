@@ -19,6 +19,10 @@ export default function ProductView({ game, paused }) {
     const s = params.get("sku");
     if (s && game.items.some((i) => i.sku === s)) setSku(s);
     try { const saved = JSON.parse(localStorage.getItem(`lootara-ids-${game.slug}`) || "null"); if (saved) setFields(saved); } catch {}
+    try {
+      const recent = JSON.parse(localStorage.getItem("lootara-recent") || "[]").filter((s) => s !== game.slug);
+      localStorage.setItem("lootara-recent", JSON.stringify([game.slug, ...recent].slice(0, 6)));
+    } catch {}
   }, []); // eslint-disable-line
   const item = game.items.find((i) => i.sku === sku);
   const normal = game.items.filter((i) => !i.isPass);

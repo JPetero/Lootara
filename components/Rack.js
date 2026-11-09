@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Cover from "./Cover";
 import { useStore } from "./Store";
 
@@ -16,6 +16,19 @@ export default function Rack({ games, categories }) {
     [games, cat, q],
   );
 
+  const [recent, setRecent] = useState([]);
+  useEffect(() => {
+    try {
+      const slugs = JSON.parse(localStorage.getItem("lootara-recent") || "[]");
+      setRecent(slugs.map((s) => {
+        const g = games.find((x) => x.slug === s);
+        if (!g || g.paused) return null;
+        const ids = JSON.parse(localStorage.getItem(`lootara-ids-${s}`) || "null");
+        return { ...g, id: ids ? Object.values(ids).filter(Boolean).join(" / ") : "" };
+      }).filter(Boolean));
+    } catch {}
+  }, [games]);
+
   const pick = (c) => { setCat(c); setAnimKey((k) => k + 1); };
 
   return (
@@ -27,6 +40,17 @@ export default function Rack({ games, categories }) {
         </div>
         <input className="search" placeholder="Search games, cards, currencies…" value={q} onChange={(e) => { setQ(e.target.value); setAnimKey((k) => k + 1); }} />
       </div>
+      {recent.length > 0 && (
+        <div className="recent">
+          <span className="muted small">Jump back in</span>
+          {recent.map((g) => (
+            <Link key={g.slug} href={`/game/${g.slug}`} className="recent-chip" style={{ "--h": g.hue[0] }}>
+              <span className="recent-dot" />
+              <span><b>{g.short || g.name}</b>{g.id && <small className="muted"> · {g.id}</small>}</span>
+            </Link>
+          ))}
+        </div>
+      )}
       <div className="tabs" role="tablist">
         {categories.map((c) => (
           <button key={c.id} role="tab" aria-selected={cat === c.id} className={`tab ${cat === c.id ? "on" : ""}`} onClick={() => pick(c.id)}>

@@ -464,3 +464,11 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 .avail-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; margin: 10px 0; }
 .avail { display: flex; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 8px; background: rgba(255,255,255,.04); cursor: pointer; font-size: 14px; }
 .avail.off { opacity: .5; text-decoration: line-through; }
+
+/* ---------- jump back in ---------- */
+.recent { display: flex; gap: 8px; align-items: center; overflow-x: auto; padding: 2px 0 14px; scrollbar-width: none; }
+.recent::-webkit-scrollbar { display: none; }
+.recent > .muted { white-space: nowrap; margin-right: 4px; }
+.recent-chip { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; padding: 7px 12px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); font-size: 13px; transition: transform .25s, border-color .25s, background .25s; }
+.recent-chip:hover { transform: translateY(-2px); border-color: hsl(var(--h) 80% 60% / .6); background: hsl(var(--h) 80% 50% / .12); }
+.recent-dot { width: 8px; height: 8px; border-radius: 50%; background: hsl(var(--h) 85% 60%); box-shadow: 0 0 10px hsl(var(--h) 85% 60%); }

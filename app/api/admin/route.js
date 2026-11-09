@@ -1,10 +1,17 @@
 import { read, tx, newId } from "@/lib/db";
+import crypto from "node:crypto";
 import { approve } from "@/lib/orders";
+import { limited } from "@/lib/ratelimit";
 
-const KEY = process.env.ADMIN_KEY || "lootara-admin";
+// In live mode a real ADMIN_KEY (16+ chars) is mandatory; the dev default is refused.
+const KEY = process.env.ADMIN_KEY || (process.env.PAYMENTS_LIVE ? "" : "lootara-admin");
 
 function authed(req) {
-  return req.headers.get("x-admin-key") === KEY;
+  if (!KEY || (process.env.PAYMENTS_LIVE && KEY.length < 16)) return false;
+  if (limited("admin", req, 60, 60 * 1000)) return false;
+  const a = Buffer.from(req.headers.get("x-admin-key") || "");
+  const b = Buffer.from(KEY);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
 export async function GET(req) {
