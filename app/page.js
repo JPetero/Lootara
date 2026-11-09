@@ -1,5 +1,6 @@
 import { GAMES, CATEGORIES } from "@/lib/catalog";
 import Rack from "@/components/Rack";
+import { pausedSet } from "@/lib/availability";
 import Hero from "@/components/Hero";
 import Reveal from "@/components/Reveal";
 
@@ -17,9 +18,12 @@ const STEPS = [
   ["04", "Play", "Credits land in seconds. Codes appear on screen and in your inbox."],
 ];
 
+export const dynamic = "force-dynamic";
+
 export default function Home() {
+  const paused = pausedSet();
   const games = GAMES.map(({ slug, name, short, currency, category, delivery, hue, tagline, from, hot, items, regions }) => ({
-    slug, name, short, currency, category, delivery, hue, tagline, from, hot, regions,
+    slug, name, short, currency, category, delivery, hue, tagline, from, hot: hot && !paused.has(slug), regions, paused: paused.has(slug),
     preview: items.filter((i) => !i.isPass).slice(0, 4).map((i) => ({ label: i.label, price: i.price })),
   }));
   return (

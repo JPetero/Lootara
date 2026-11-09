@@ -73,6 +73,23 @@ export default function Admin() {
       <PromoAdmin promos={data.promos} call={call} reload={load} pointsOutstanding={data.pointsOutstanding} />
 
       <section className="card">
+        <h3>Game availability</h3>
+        <p className="small muted">Pause any game you don't have a supplier or stock for yet. Paused games show "Coming soon" and can't be bought.</p>
+        <div className="avail-grid">
+          {GAMES.map((g) => {
+            const off = data.paused.includes(g.slug);
+            return (
+              <label key={g.slug} className={`avail ${off ? "off" : ""}`}>
+                <input type="checkbox" checked={!off} onChange={async () => { await call("POST", { action: "setPaused", slug: g.slug, paused: !off }); load(); }} />
+                <span>{g.name}</span>
+              </label>
+            );
+          })}
+        </div>
+        <p className="small muted">{GAMES.length - data.paused.length} of {GAMES.length} on sale</p>
+      </section>
+
+      <section className="card">
         <h3>Upload code stock</h3>
         <p className="small muted">Paste one code per line. Stock is used first. When it runs out, orders go to the distributor API.</p>
         <div className="field-row">

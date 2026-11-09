@@ -62,12 +62,13 @@ function RackCard({ g, i }) {
   };
 
   return (
-    <Link href={`/game/${g.slug}`} ref={ref} className="rcard" style={{ animationDelay: `${i * 45}ms` }} onMouseMove={move} onMouseLeave={leave}>
+    <Link href={`/game/${g.slug}`} ref={ref} className={`rcard ${g.paused ? "paused" : ""}`} style={{ animationDelay: `${i * 45}ms` }} onMouseMove={move} onMouseLeave={leave}>
       <div className="rcard-inner">
         <Cover game={g} />
         <div className="rcard-shine" />
         {g.hot && <span className="badge hot">Popular</span>}
-        <span className={`badge kind ${g.delivery}`}>{g.delivery === "topup" ? "Direct top-up" : "Instant code"}</span>
+        {g.paused && <span className="badge soon">Coming soon</span>}
+        {!g.paused && <span className={`badge kind ${g.delivery}`}>{g.delivery === "topup" ? "Direct top-up" : "Instant code"}</span>}
         <div className="rcard-base">
           <strong>{g.name}</strong>
           <span className="muted small">from <b className="accent">{price(g.from)}</b></span>
@@ -82,7 +83,7 @@ function RackCard({ g, i }) {
           </ul>
           <div className="row-between small">
             <span className="muted">{g.regions.length > 1 ? `${g.regions.length} regions` : g.regions[0]}</span>
-            <span className="go">Shop now →</span>
+            <span className="go">{g.paused ? "Coming soon" : "Shop now →"}</span>
           </div>
         </div>
       </div>

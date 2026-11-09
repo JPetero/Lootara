@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getGame, GAMES } from "@/lib/catalog";
+import { getGame } from "@/lib/catalog";
 import ProductView from "@/components/ProductView";
+import { isPaused } from "@/lib/availability";
 
-export function generateStaticParams() {
-  return GAMES.map((g) => ({ slug: g.slug }));
-}
+export const dynamic = "force-dynamic";
+
 
 export async function generateMetadata({ params }) {
   const g = getGame((await params).slug);
@@ -15,5 +15,5 @@ export async function generateMetadata({ params }) {
 export default async function GamePage({ params }) {
   const game = getGame((await params).slug);
   if (!game) notFound();
-  return <Suspense><ProductView game={game} /></Suspense>;
+  return <Suspense><ProductView game={game} paused={isPaused(game.slug)} /></Suspense>;
 }

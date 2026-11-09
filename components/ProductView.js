@@ -7,7 +7,7 @@ import Cover from "./Cover";
 import { flyToCart } from "./fly";
 import { useStore } from "./Store";
 
-export default function ProductView({ game }) {
+export default function ProductView({ game, paused }) {
   const { price, add } = useStore();
   const router = useRouter();
   const [sku, setSku] = useState(game.items[Math.min(3, game.items.length - 1)].sku);
@@ -26,6 +26,7 @@ export default function ProductView({ game }) {
   const popular = normal[Math.min(3, normal.length - 1)];
 
   const valid = () => {
+    if (paused) { setErr(`${game.name} is coming soon. Check back shortly.`); return false; }
     for (const f of game.fields) if (!String(fields[f.key] || "").trim()) { setErr(`Enter your ${f.label}.`); return false; }
     setErr("");
     try { if (game.fields.length) localStorage.setItem(`lootara-ids-${game.slug}`, JSON.stringify(fields)); } catch {}
@@ -100,6 +101,7 @@ export default function ProductView({ game }) {
               </div>
             </section>
 
+            {paused && <div className="notice">⏳ <b>{game.name} is coming soon.</b> We're finishing setup with our supplier. You can browse prices now.</div>}
             <div className="buybar">
               <div>
                 <span className="muted small">{item.label}</span>
@@ -107,12 +109,12 @@ export default function ProductView({ game }) {
               </div>
               {err && <span className="err">{err}</span>}
               <div className="buybar-actions">
-                <button className="btn ghost" onClick={() => {
+                <button className="btn ghost" disabled={paused} onClick={() => {
                   if (!valid()) return;
                   flyToCart(document.querySelector(".denom.on"), game.hue[0]);
                   setTimeout(() => add(line()), 650);
                 }}>Add to cart</button>
-                <button className="btn primary" onClick={() => { if (valid()) { add(line()); router.push("/checkout"); } }}>Buy now</button>
+                <button className="btn primary" disabled={paused} onClick={() => { if (valid()) { add(line()); router.push("/checkout"); } }}>Buy now</button>
               </div>
             </div>
           </div>

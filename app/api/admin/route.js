@@ -25,6 +25,7 @@ export async function GET(req) {
         },
         stock,
         promos: db.promos || [],
+        paused: db.paused || [],
         pointsOutstanding: Object.values(db.points || {}).reduce((s, n) => s + n, 0),
       };
     }),
@@ -45,6 +46,15 @@ export async function POST(req) {
       const data = { code, percent, maxUses: Number(body.maxUses) || 0, minUsd: Number(body.minUsd) || 0, active: body.active !== false };
       if (ex) Object.assign(ex, data);
       else db.promos.push({ ...data, uses: 0, createdAt: new Date().toISOString() });
+    });
+    return Response.json({ ok: true });
+  }
+  if (body.action === "setPaused") {
+    const slug = String(body.slug || "");
+    tx((db) => {
+      const set = new Set(db.paused || []);
+      body.paused ? set.add(slug) : set.delete(slug);
+      db.paused = [...set];
     });
     return Response.json({ ok: true });
   }
