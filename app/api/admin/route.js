@@ -17,7 +17,7 @@ function authed(req) {
 export async function GET(req) {
   if (!authed(req)) return Response.json({ error: "Unauthorized" }, { status: 401 });
   return Response.json(
-    read((db) => {
+    await read((db) => {
       const delivered = db.orders.filter((o) => o.status === "delivered");
       const stock = {};
       for (const c of db.codes) if (!c.orderId) stock[`${c.sku}|${c.region}`] = (stock[`${c.sku}|${c.region}`] || 0) + 1;
@@ -47,7 +47,7 @@ export async function POST(req) {
     const code = String(body.code || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
     const percent = Math.min(50, Math.max(1, Number(body.percent) || 0));
     if (!code) return Response.json({ error: "Enter a code" }, { status: 400 });
-    tx((db) => {
+    await tx((db) => {
       db.promos ??= [];
       const ex = db.promos.find((p) => p.code === code);
       const data = { code, percent, maxUses: Number(body.maxUses) || 0, minUsd: Number(body.minUsd) || 0, active: body.active !== false };
@@ -58,7 +58,7 @@ export async function POST(req) {
   }
   if (body.action === "setPaused") {
     const slug = String(body.slug || "");
-    tx((db) => {
+    await tx((db) => {
       const set = new Set(db.paused || []);
       body.paused ? set.add(slug) : set.delete(slug);
       db.paused = [...set];
@@ -67,7 +67,7 @@ export async function POST(req) {
   }
   if (body.action === "addCodes") {
     const codes = String(body.codes || "").split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
-    tx((db) => {
+    await tx((db) => {
       for (const code of codes) db.codes.push({ id: newId("code"), sku: body.sku, region: body.region, code, addedAt: new Date().toISOString() });
     });
     return Response.json({ added: codes.length });

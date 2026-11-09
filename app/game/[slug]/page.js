@@ -15,5 +15,5 @@ export async function generateMetadata({ params }) {
 export default async function GamePage({ params }) {
   const game = getGame((await params).slug);
   if (!game) notFound();
-  return <Suspense><ProductView game={game} paused={isPaused(game.slug)} /></Suspense>;
+  return <Suspense><ProductView game={game} paused={await isPaused(game.slug)} /></Suspense>;
 }

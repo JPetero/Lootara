@@ -21,10 +21,10 @@ export async function POST(req) {
       await sendLoginCode(b.email);
       return Response.json({ ok: true });
     }
-    if (b.action === "verify") return Response.json(verifyLoginCode(b.email, b.code));
+    if (b.action === "verify") return Response.json(await verifyLoginCode(b.email, b.code));
     if (b.action === "promo") {
       const sub = Number(b.subtotalUsd) || 0;
-      const p = read((db) => findPromo(db, b.code, sub));
+      const p = await read((db) => findPromo(db, b.code, sub));
       return Response.json({ code: p.code, percent: p.percent, discountUsd: promoDiscount(p, sub) });
     }
     return Response.json({ error: "Unknown action" }, { status: 400 });

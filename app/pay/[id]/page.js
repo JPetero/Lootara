@@ -7,7 +7,7 @@ import SandboxPay from "@/components/SandboxPay";
 export default async function Pay({ params, searchParams }) {
   const { id } = await params;
   const { t } = await searchParams;
-  const order = getOrder(id, t);
+  const order = await getOrder(id, t);
   if (!order) notFound();
   return (
     <div className="wrap narrow page center">

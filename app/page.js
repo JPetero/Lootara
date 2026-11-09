@@ -20,8 +20,8 @@ const STEPS = [
 
 export const dynamic = "force-dynamic";
 
-export default function Home() {
-  const paused = pausedSet();
+export default async function Home() {
+  const paused = await pausedSet();
   const games = GAMES.map(({ slug, name, short, currency, category, delivery, hue, tagline, from, hot, items, regions }) => ({
     slug, name, short, currency, category, delivery, hue, tagline, from, hot: hot && !paused.has(slug), regions, paused: paused.has(slug),
     preview: items.filter((i) => !i.isPass).slice(0, 4).map((i) => ({ label: i.label, price: i.price })),

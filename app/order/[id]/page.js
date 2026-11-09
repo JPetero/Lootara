@@ -18,7 +18,7 @@ const STATUS = {
 export default async function OrderPage({ params, searchParams }) {
   const { id } = await params;
   const { t } = await searchParams;
-  const o = getOrder(id, t);
+  const o = await getOrder(id, t);
   if (!o) notFound();
   const [title, sub] = STATUS[o.status];
   const steps = ["pending", "paid", "delivered"];

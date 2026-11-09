@@ -11,7 +11,7 @@ export async function POST(req) {
     const body = await req.json();
     await getRates(); // charge with the same rates the customer was shown
     const country = req.headers.get("x-vercel-ip-country") || req.headers.get("cf-ipcountry");
-    const order = createOrder({ ...body, country });
+    const order = await createOrder({ ...body, country });
     const origin = process.env.SITE_URL || new URL(req.url).origin;
     const pay = await createPayment(order, origin);
     return Response.json({ id: order.id, redirect: pay.url });
