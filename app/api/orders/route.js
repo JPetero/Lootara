@@ -6,6 +6,7 @@ export async function GET(req) {
   const email = new URL(req.url).searchParams.get("email") || "";
   const list = ordersByEmail(email).map(({ id, status, totalLocal, currency, createdAt, lines }) => ({
     id, status, totalLocal, currency, createdAt, items: lines.map((l) => `${l.qty}× ${l.label} · ${l.gameName}`),
+    again: [...new Map(lines.map((l) => [l.game, { game: l.game, sku: l.sku, name: l.gameName }])).values()],
   }));
   return Response.json(list);
 }

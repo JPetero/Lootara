@@ -446,3 +446,12 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 .legal section { margin-top: 22px; }
 .legal h3 { margin: 0 0 6px; }
 .legal p { margin: 0; line-height: 1.65; }
+
+/* Rewards */
+.reward-row { display: flex; gap: 10px; margin-top: 10px; }
+.reward-row input { flex: 1; }
+.points-box { margin-top: 16px; padding: 16px; border-radius: 14px; border: 1px dashed color-mix(in srgb, var(--accent) 40%, transparent); background: color-mix(in srgb, var(--accent) 5%, transparent); display: grid; gap: 10px; }
+.earn { margin: -4px 0 0; }
+.again { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.again .btn { transition: transform .25s var(--ease), border-color .25s; }
+.again .btn:hover { transform: translateX(3px); border-color: var(--accent); }

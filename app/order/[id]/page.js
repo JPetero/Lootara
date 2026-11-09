@@ -12,6 +12,7 @@ const STATUS = {
   review: ["Quick security check", "First large order on this email. A team member will release it shortly (usually under 15 minutes)."],
   delivered: ["Delivered!", "Enjoy your loot. A copy has been sent to your email."],
   failed: ["Order failed", "You have not been charged, or a refund is on the way."],
+  expired: ["Order expired", "This order was not paid in time. Any points you used have been returned."],
 };
 
 export default async function OrderPage({ params, searchParams }) {
@@ -49,7 +50,10 @@ export default async function OrderPage({ params, searchParams }) {
       <section className="card">
         <div className="row-between"><span className="muted">Order</span><code>{o.id}</code></div>
         <div className="row-between"><span className="muted">Email</span><span>{o.email}</span></div>
+        {o.promoUsd > 0 && <div className="row-between"><span className="muted">Promo {o.promoCode}</span><span className="accent">−{format(o.promoUsd, o.currency)}</span></div>}
+        {o.pointsUsed > 0 && <div className="row-between"><span className="muted">Loot Points used</span><span className="accent">−{format(o.pointsUsed / 100, o.currency)}</span></div>}
         <div className="row-between"><span className="muted">Total</span><strong>{format(o.totalUsd, o.currency)}</strong></div>
+        {o.pointsEarned > 0 && <div className="row-between"><span className="muted">Loot Points earned</span><b className="accent">+{o.pointsEarned} ◆</b></div>}
       </section>
       <div className="center"><Link href="/#shop" className="btn ghost">Continue shopping</Link></div>
     </div>

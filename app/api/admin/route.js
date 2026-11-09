@@ -24,6 +24,8 @@ export async function GET(req) {
           customers: new Set(db.orders.map((o) => o.email)).size,
         },
         stock,
+        promos: db.promos || [],
+        pointsOutstanding: Object.values(db.points || {}).reduce((s, n) => s + n, 0),
       };
     }),
   );
@@ -33,6 +35,19 @@ export async function POST(req) {
   if (!authed(req)) return Response.json({ error: "Unauthorized" }, { status: 401 });
   const body = await req.json();
   if (body.action === "approve") return Response.json(await approve(body.id));
+  if (body.action === "savePromo") {
+    const code = String(body.code || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+    const percent = Math.min(50, Math.max(1, Number(body.percent) || 0));
+    if (!code) return Response.json({ error: "Enter a code" }, { status: 400 });
+    tx((db) => {
+      db.promos ??= [];
+      const ex = db.promos.find((p) => p.code === code);
+      const data = { code, percent, maxUses: Number(body.maxUses) || 0, minUsd: Number(body.minUsd) || 0, active: body.active !== false };
+      if (ex) Object.assign(ex, data);
+      else db.promos.push({ ...data, uses: 0, createdAt: new Date().toISOString() });
+    });
+    return Response.json({ ok: true });
+  }
   if (body.action === "addCodes") {
     const codes = String(body.codes || "").split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
     tx((db) => {

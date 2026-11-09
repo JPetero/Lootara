@@ -3,6 +3,35 @@ import { useEffect, useState } from "react";
 import { GAMES } from "@/lib/catalog";
 import { format } from "@/lib/currency";
 
+function PromoAdmin({ promos, call, reload, pointsOutstanding }) {
+  const [f, setF] = useState({ code: "", percent: 5, maxUses: "", minUsd: "" });
+  const [err, setErr] = useState("");
+  const save = async (p) => { try { await call("POST", { action: "savePromo", ...p }); setErr(""); setF({ code: "", percent: 5, maxUses: "", minUsd: "" }); reload(); } catch (e) { setErr(e.message); } };
+  return (
+    <section className="card">
+      <div className="row-between"><h3>Promo codes</h3><span className="small muted">Loot Points owed to customers: {format(pointsOutstanding / 100, "USD")}</span></div>
+      <div className="field-row">
+        <input placeholder="CODE (e.g. WELCOME5)" value={f.code} onChange={(e) => setF({ ...f, code: e.target.value.toUpperCase() })} />
+        <input type="number" min="1" max="50" placeholder="% off" value={f.percent} onChange={(e) => setF({ ...f, percent: e.target.value })} />
+        <input type="number" min="0" placeholder="Max uses (0 = unlimited)" value={f.maxUses} onChange={(e) => setF({ ...f, maxUses: e.target.value })} />
+        <input type="number" min="0" placeholder="Min order $" value={f.minUsd} onChange={(e) => setF({ ...f, minUsd: e.target.value })} />
+        <button className="btn primary" onClick={() => save(f)}>Save</button>
+      </div>
+      {err && <p className="err">{err}</p>}
+      {promos.length > 0 && (
+        <table className="table">
+          <thead><tr><th>Code</th><th>Off</th><th>Used</th><th>Min</th><th>Status</th><th /></tr></thead>
+          <tbody>{promos.map((p) => (
+            <tr key={p.code}><td><code>{p.code}</code></td><td>{p.percent}%</td><td>{p.uses}{p.maxUses ? ` / ${p.maxUses}` : ""}</td><td>{p.minUsd ? `$${p.minUsd}` : "-"}</td>
+              <td><span className={`pill ${p.active ? "delivered" : ""}`}>{p.active ? "active" : "off"}</span></td>
+              <td><button className="btn ghost sm" onClick={() => save({ ...p, active: !p.active })}>{p.active ? "Disable" : "Enable"}</button></td></tr>
+          ))}</tbody>
+        </table>
+      )}
+    </section>
+  );
+}
+
 export default function Admin() {
   const [key, setKey] = useState("");
   const [data, setData] = useState(null);
@@ -40,6 +69,8 @@ export default function Admin() {
         <div className="card"><span className="muted small">Customers</span><div className="big">{data.stats.customers}</div></div>
         <div className="card"><span className="muted small">Needs review</span><div className="big accent">{data.stats.review}</div></div>
       </div>
+
+      <PromoAdmin promos={data.promos} call={call} reload={load} pointsOutstanding={data.pointsOutstanding} />
 
       <section className="card">
         <h3>Upload code stock</h3>

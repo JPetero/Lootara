@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { getGame, GAMES } from "@/lib/catalog";
 import ProductView from "@/components/ProductView";
 
@@ -14,5 +15,5 @@ export async function generateMetadata({ params }) {
 export default async function GamePage({ params }) {
   const game = getGame((await params).slug);
   if (!game) notFound();
-  return <ProductView game={game} />;
+  return <Suspense><ProductView game={game} /></Suspense>;
 }

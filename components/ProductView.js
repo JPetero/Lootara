@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Cover from "./Cover";
 import { flyToCart } from "./fly";
 import { useStore } from "./Store";
@@ -13,6 +14,12 @@ export default function ProductView({ game }) {
   const [region, setRegion] = useState(game.regions[0]);
   const [fields, setFields] = useState({});
   const [err, setErr] = useState("");
+  const params = useSearchParams();
+  useEffect(() => {
+    const s = params.get("sku");
+    if (s && game.items.some((i) => i.sku === s)) setSku(s);
+    try { const saved = JSON.parse(localStorage.getItem(`lootara-ids-${game.slug}`) || "null"); if (saved) setFields(saved); } catch {}
+  }, []); // eslint-disable-line
   const item = game.items.find((i) => i.sku === sku);
   const normal = game.items.filter((i) => !i.isPass);
   const best = game.unit === "card" || !normal[0]?.amount ? null : normal.reduce((b, i) => (i.amount / i.price > b.amount / b.price ? i : b), normal[0]);
@@ -21,6 +28,7 @@ export default function ProductView({ game }) {
   const valid = () => {
     for (const f of game.fields) if (!String(fields[f.key] || "").trim()) { setErr(`Enter your ${f.label}.`); return false; }
     setErr("");
+    try { if (game.fields.length) localStorage.setItem(`lootara-ids-${game.slug}`, JSON.stringify(fields)); } catch {}
     return true;
   };
 

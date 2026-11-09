@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { format } from "@/lib/currency";
+import Link from "next/link";
 
 export default function Orders() {
   const [email, setEmail] = useState("");
@@ -24,6 +24,7 @@ export default function Orders() {
               <div className="row-between"><code>{o.id}</code><span className={`pill ${o.status}`}>{o.status}</span></div>
               {o.items.map((x) => <div key={x} className="small">{x}</div>)}
               <div className="row-between small muted"><span>{new Date(o.createdAt).toLocaleString()}</span><span>{o.currency} {o.totalLocal}</span></div>
+              <div className="again">{o.again.map((a) => <Link key={a.game} href={`/game/${a.game}?sku=${a.sku}`} className="btn ghost sm">↻ Buy {a.name} again</Link>)}</div>
             </li>
           ))}
         </ul>
