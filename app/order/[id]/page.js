@@ -1,0 +1,57 @@
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { getOrder } from "@/lib/orders";
+import { format } from "@/lib/currency";
+import CopyCode from "@/components/CopyCode";
+
+export const dynamic = "force-dynamic";
+
+const STATUS = {
+  pending: ["Awaiting payment", "We're waiting for confirmation from your payment provider."],
+  paid: ["Payment received", "Delivering your items…"],
+  review: ["Quick security check", "First large order on this email. A team member will release it shortly (usually under 15 minutes)."],
+  delivered: ["Delivered!", "Enjoy your loot. A copy has been sent to your email."],
+  failed: ["Order failed", "You have not been charged, or a refund is on the way."],
+};
+
+export default async function OrderPage({ params, searchParams }) {
+  const { id } = await params;
+  const { t } = await searchParams;
+  const o = getOrder(id, t);
+  if (!o) notFound();
+  const [title, sub] = STATUS[o.status];
+  const steps = ["pending", "paid", "delivered"];
+  const at = o.status === "review" ? 1 : steps.indexOf(o.status);
+
+  return (
+    <div className="wrap narrow page">
+      <div className={`status-hero ${o.status}`}>
+        <div className="status-icon">{o.status === "delivered" ? "✓" : o.status === "failed" ? "!" : "…"}</div>
+        <h1>{title}</h1>
+        <p className="muted">{sub}</p>
+      </div>
+      <ol className="progress">
+        {["Ordered", "Paid", "Delivered"].map((s, i) => <li key={s} className={i <= at ? "on" : ""}>{s}</li>)}
+      </ol>
+
+      {o.deliveries.length > 0 && (
+        <section className="card">
+          <h3>Your items</h3>
+          {o.deliveries.map((d, i) => (
+            <div key={i} className="delivery">
+              <strong>{d.label}</strong>
+              {d.code ? <CopyCode code={d.code} /> : <span className="muted small">Credited to {Object.values(d.to).join(" / ")} · Ref {d.topupRef}</span>}
+            </div>
+          ))}
+        </section>
+      )}
+
+      <section className="card">
+        <div className="row-between"><span className="muted">Order</span><code>{o.id}</code></div>
+        <div className="row-between"><span className="muted">Email</span><span>{o.email}</span></div>
+        <div className="row-between"><span className="muted">Total</span><strong>{format(o.totalUsd, o.currency)}</strong></div>
+      </section>
+      <div className="center"><Link href="/#shop" className="btn ghost">Continue shopping</Link></div>
+    </div>
+  );
+}
