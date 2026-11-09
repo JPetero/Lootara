@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { StoreProvider } from "@/components/Store";
 import Header from "@/components/Header";
 import { COUNTRY_CURRENCY } from "@/lib/currency";
+import { getRates } from "@/lib/fx";
 import Link from "next/link";
 
 export const metadata = {
@@ -22,6 +23,7 @@ async function detectCurrency() {
 
 export default async function RootLayout({ children }) {
   const currency = await detectCurrency();
+  const rates = await getRates();
   return (
     <html lang="en">
       <head>
@@ -29,7 +31,7 @@ export default async function RootLayout({ children }) {
         <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
       </head>
       <body>
-        <StoreProvider initialCurrency={currency}>
+        <StoreProvider initialCurrency={currency} rates={rates}>
           <Header />
           <main>{children}</main>
           <footer className="footer">

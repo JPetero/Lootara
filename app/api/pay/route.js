@@ -7,6 +7,6 @@ export async function POST(req) {
   const { id, token } = await req.json();
   const order = getOrder(id, token);
   if (!order) return Response.json({ error: "Order not found" }, { status: 404 });
-  const updated = markPaid(id, `sandbox_${Date.now()}`);
+  const updated = await markPaid(id, `sandbox_${Date.now()}`);
   return Response.json({ status: updated.status });
 }

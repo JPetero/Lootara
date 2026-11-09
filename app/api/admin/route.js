@@ -32,7 +32,7 @@ export async function GET(req) {
 export async function POST(req) {
   if (!authed(req)) return Response.json({ error: "Unauthorized" }, { status: 401 });
   const body = await req.json();
-  if (body.action === "approve") return Response.json(approve(body.id));
+  if (body.action === "approve") return Response.json(await approve(body.id));
   if (body.action === "addCodes") {
     const codes = String(body.codes || "").split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
     tx((db) => {

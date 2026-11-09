@@ -1,11 +1,12 @@
 "use client";
 import { createContext, useContext, useEffect, useState, useCallback } from "react";
-import { format, CURRENCIES } from "@/lib/currency";
+import { format, CURRENCIES, setRates } from "@/lib/currency";
 
 const Ctx = createContext(null);
 export const useStore = () => useContext(Ctx);
 
-export function StoreProvider({ initialCurrency, children }) {
+export function StoreProvider({ initialCurrency, rates, children }) {
+  setRates(rates);
   const [currency, setCurrencyState] = useState(initialCurrency);
   const [cart, setCart] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
