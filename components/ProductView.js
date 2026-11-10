@@ -46,6 +46,7 @@ export default function ProductView({ game, paused }) {
   const valid = () => {
     if (paused) { setErr(`${game.name} is coming soon. Check back shortly.`); return false; }
     for (const f of game.fields) if (!String(fields[f.key] || "").trim()) { setErr(`Enter your ${f.label}.`); return false; }
+    for (const f of game.fields) if (f.pattern && !new RegExp(f.pattern).test(String(fields[f.key]).trim())) { setErr(`Check your ${f.label}${f.hint ? ` (${f.hint})` : ""}.`); return false; }
     setErr("");
     try { if (game.fields.length) localStorage.setItem(`lootara-ids-${game.slug}`, JSON.stringify(fields)); } catch {}
     return true;
@@ -81,8 +82,9 @@ export default function ProductView({ game, paused }) {
                   {game.fields.map((f) => (
                     <label key={f.key} className="field">
                       <span>{f.label}</span>
-                      <input value={fields[f.key] || ""} placeholder={f.placeholder} inputMode="numeric"
-                        onChange={(e) => setFields({ ...fields, [f.key]: e.target.value.replace(/[^\w-]/g, "") })} />
+                      <input value={fields[f.key] || ""} placeholder={f.placeholder} inputMode={f.text ? "text" : "numeric"}
+                        onChange={(e) => setFields({ ...fields, [f.key]: e.target.value.replace(f.text ? /[^\p{L}\p{N} _#.-]/gu : /[^\w-]/g, "").slice(0, 40) })} />
+                      {f.hint && <small className="muted">{f.hint}</small>}
                     </label>
                   ))}
                 </div>

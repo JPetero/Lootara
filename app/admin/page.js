@@ -33,7 +33,7 @@ function PromoAdmin({ promos, call, reload, pointsOutstanding }) {
 }
 
 function Routing({ data, call, reload }) {
-  const topups = GAMES.filter((g) => g.delivery === "topup");
+  const topups = GAMES; // top-ups and code products
   const [slug, setSlug] = useState(topups[0].slug);
   const [draft, setDraft] = useState({});
   const [msg, setMsg] = useState("");
@@ -44,10 +44,10 @@ function Routing({ data, call, reload }) {
   const routed = topups.filter((t) => t.items.some((i) => data.routes[i.sku]?.supplier)).length;
   return (
     <section className="card">
-      <div className="row-between"><h3>Supplier routing</h3><span className="small muted">{routed} of {topups.length} top-up games routed</span></div>
+      <div className="row-between"><h3>Supplier routing</h3><span className="small muted">{routed} of {topups.length} products routed</span></div>
       <p className="small muted">Pick where each top-up is bought. Product IDs come from your supplier dashboard
         (Shop2Topup: the <code>sub_category_id</code>; Smile.one: <code>slug:productid</code>, e.g. <code>mobilelegends:13</code>; UniPin: <code>GAME_CODE:denomination_id</code>).
-        In live mode, unrouted items go to the manual queue.</p>
+        In live mode, unrouted top-ups go to the manual queue; unrouted codes use your uploaded stock, else wait in Review.</p>
       <div className="supplier-row">
         {Object.entries(data.suppliers).filter(([k]) => k !== "manual").map(([k, s]) => (
           <span key={k} className="supplier-chip">
@@ -59,7 +59,7 @@ function Routing({ data, call, reload }) {
       {msg && <p className="small accent">{msg}</p>}
       <div className="field-row">
         <select value={slug} onChange={(e) => { setSlug(e.target.value); setDraft({}); }}>
-          {topups.map((t) => <option key={t.slug} value={t.slug}>{t.name}</option>)}
+          {topups.map((t) => <option key={t.slug} value={t.slug}>{t.name} ({t.delivery === "code" ? "code" : "top-up"})</option>)}
         </select>
         <span className="small muted">Set all to:</span>
         {Object.entries(data.suppliers).map(([k, s]) => <button key={k} className="btn ghost sm" onClick={() => allTo(k)}>{s.label.split(" ")[0]}</button>)}

@@ -13,7 +13,7 @@ const ICONS = {
 const ICON_FOR = { Diamonds: "gem", Robux: "coin", "V-Bucks": "bolt", Lattice: "hex", "Genesis Crystals": "star", VP: "bolt", UC: "coin", "Oneiric Shards": "star", Wallet: "card",
   CP: "bolt", Tokens: "coin", Monochrome: "hex", Lunite: "star", Gems: "gem", Golds: "coin", "Delta Coins": "hex", "Apex Coins": "coin", RP: "hex", "FC Points": "star", Minecoins: "coin",
   "PokéCoins": "coin", "Aeos Gems": "gem", Bonds: "card", Echoes: "star", Candles: "star", "Eggy Coins": "coin", Stellarite: "star",
-  "Frost Stars": "star", Platinum: "hex", Coins: "coin", "R6 Credits": "hex", "G-Coin": "coin" };
+  "Frost Stars": "star", Platinum: "hex", Coins: "coin", "R6 Credits": "hex", "G-Coin": "coin", "Wild Cores": "hex" };
 
 export default function Cover({ game, size = "card" }) {
   const [a, b] = game.hue;
