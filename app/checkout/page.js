@@ -16,7 +16,7 @@ const post = (body) => fetch("/api/rewards", { method: "POST", headers: { "conte
   .then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error); return j; });
 
 export default function Checkout() {
-  const { cart, price, totalUsd, currency } = useStore();
+  const { cart, price, totalUsd, currency, setCurrency } = useStore();
   const router = useRouter();
   const methods = methodsFor(currency);
   const [method, setMethod] = useState(methods[0]);
@@ -93,7 +93,8 @@ export default function Checkout() {
               </button>
             ))}
           </div>
-          <p className="small muted">Showing methods for {currency}. Change the currency at the top to see others.</p>
+          {methods.length ? <p className="small muted">Showing methods for {currency}. Change the currency at the top to see others.</p>
+            : <p className="small">We take payments in Philippine pesos for now. <button type="button" className="btn ghost sm" onClick={() => setCurrency("PHP")}>Switch to ₱ PHP</button></p>}
         </section>
         <section className="step rewards">
           <h3><span className="step-n">3</span> Rewards <span className="muted small">(optional)</span></h3>
@@ -138,7 +139,7 @@ export default function Checkout() {
         <div className="row-between total"><span>Total</span><strong className="big">{price(finalUsd)}</strong></div>
         <p className="small muted earn">◆ You'll earn <b className="accent">{earn}</b> Loot Points</p>
         {err && <p className="err">{err}</p>}
-        <button className="btn primary full" disabled={busy}>{busy ? "Creating order…" : `Pay with ${METHOD_LABELS[method]}`}</button>
+        <button className="btn primary full" disabled={busy || !method}>{busy ? "Creating order…" : method ? `Pay with ${METHOD_LABELS[method]}` : "Choose a payment method"}</button>
         <p className="small muted center">🔒 Secure checkout. By paying you agree to our <Link href="/terms">terms</Link> and <Link href="/help#refunds">refund policy</Link>.</p>
       </aside>
     </form>

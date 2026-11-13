@@ -1,6 +1,6 @@
 import { read, tx, newId } from "@/lib/db";
 import crypto from "node:crypto";
-import { approve, completeManual } from "@/lib/orders";
+import { approve, completeManual, markPaid, rejectPayment } from "@/lib/orders";
 import { SUPPLIERS } from "@/lib/suppliers";
 import { limited } from "@/lib/ratelimit";
 
@@ -30,6 +30,7 @@ export async function GET(req) {
           delivered: delivered.length,
           review: db.orders.filter((o) => o.status === "review").length,
           processing: db.orders.filter((o) => o.status === "processing").length,
+          verifying: db.orders.filter((o) => o.status === "verifying").length,
           customers: new Set(db.orders.map((o) => o.email)).size,
         },
         stock,
@@ -46,6 +47,12 @@ export async function GET(req) {
 export async function POST(req) {
   if (!authed(req)) return Response.json({ error: "Unauthorized" }, { status: 401 });
   const body = await req.json();
+  if (body.action === "confirmPayment") {
+    const o = await read((db) => db.orders.find((x) => x.id === body.id));
+    if (o?.status !== "verifying") return Response.json({ error: "Not waiting for payment confirmation" }, { status: 400 });
+    return Response.json(await markPaid(o.id, `GCASH-${o.gcashRef}`));
+  }
+  if (body.action === "rejectPayment") return Response.json(await rejectPayment(body.id, body.reason));
   if (body.action === "approve") return Response.json(await approve(body.id));
   if (body.action === "savePromo") {
     const code = String(body.code || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");

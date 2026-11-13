@@ -272,7 +272,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); box-sha
 .faq p { animation: rise .4s var(--ease); }
 
 /* Admin */
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin: 20px 0; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 14px; margin: 20px 0; }
 .stats .card { margin: 0; }
 .table { width: 100%; border-collapse: collapse; font-size: .85rem; }
 .table th, .table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -491,3 +491,16 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 .player-check.ok { color: var(--accent); }
 .player-check.bad { color: var(--hot); }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+
+/* ---------- manual GCash ---------- */
+.gcash { display: grid; gap: 16px; text-align: left; }
+.gcash-amount, .gcash-to { display: grid; gap: 4px; padding: 14px; border-radius: 12px; background: rgba(255,255,255,.04); }
+.gcash-number { white-space: nowrap; font-size: clamp(1.05rem, 5vw, 1.4rem); font-weight: 700; letter-spacing: .04em; font-family: "Space Grotesk", Inter, sans-serif; }
+.gcash-qr { width: 220px; max-width: 100%; justify-self: center; border-radius: 12px; background: #fff; padding: 8px; }
+.gcash-steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.pill.verifying { color: #ffd166; border-color: #ffd16655; }
+.status-hero.verifying .status-icon { color: #ffd166; }
+.pay-queue { border-color: #ffd16655; }
+.big-ish { font-size: 1.15rem; }
+.gcash .row-between { gap: 10px; }
+.gcash .row-between .btn.sm { flex: 0 0 auto; white-space: nowrap; }

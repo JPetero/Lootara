@@ -7,7 +7,8 @@ import CopyCode from "@/components/CopyCode";
 export const dynamic = "force-dynamic";
 
 const STATUS = {
-  pending: ["Awaiting payment", "We're waiting for confirmation from your payment provider."],
+  pending: ["Awaiting payment", "We're waiting for your payment."],
+  verifying: ["Checking your payment", "We're matching your GCash reference number. This usually takes a few minutes. We'll email you when it's delivered."],
   paid: ["Payment received", "Delivering your items…"],
   review: ["Quick security check", "First large order on this email. A team member will release it shortly (usually under 15 minutes)."],
   processing: ["Topping up your account", "Our team is crediting your account now. This usually takes under 15 minutes."],
@@ -21,9 +22,10 @@ export default async function OrderPage({ params, searchParams }) {
   const { t } = await searchParams;
   const o = await getOrder(id, t);
   if (!o) notFound();
-  const [title, sub] = STATUS[o.status];
+  const [title, defaultSub] = STATUS[o.status];
+  const sub = o.status === "failed" && o.failReason ? `${o.failReason} If you did pay, reply to your order email with a screenshot of your GCash receipt.` : defaultSub;
   const steps = ["pending", "paid", "delivered"];
-  const at = ["review", "processing"].includes(o.status) ? 1 : steps.indexOf(o.status);
+  const at = ["review", "processing"].includes(o.status) ? 1 : o.status === "verifying" ? 0 : steps.indexOf(o.status);
 
   return (
     <div className="wrap narrow page">
@@ -32,6 +34,8 @@ export default async function OrderPage({ params, searchParams }) {
         <h1>{title}</h1>
         <p className="muted">{sub}</p>
       </div>
+      {o.status === "pending" && <div className="center"><Link href={`/pay/${o.id}?t=${o.token}`} className="btn primary">Finish paying</Link></div>}
+      {o.gcashRef && <p className="center small muted">GCash ref {o.gcashRef}</p>}
       <ol className="progress">
         {["Ordered", "Paid", "Delivered"].map((s, i) => <li key={s} className={i <= at ? "on" : ""}>{s}</li>)}
       </ol>

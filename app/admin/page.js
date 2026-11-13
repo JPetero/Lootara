@@ -83,6 +83,32 @@ function Routing({ data, call, reload }) {
   );
 }
 
+function PaymentQueue({ orders, call, reload }) {
+  const queue = orders.filter((o) => o.status === "verifying");
+  const [busy, setBusy] = useState("");
+  if (!queue.length) return null;
+  const act = async (body) => { setBusy(body.id); await call("POST", body); setBusy(""); reload(); };
+  return (
+    <section className="card queue pay-queue">
+      <h3>GCash payments to confirm ({queue.length})</h3>
+      <p className="small muted">Open your GCash app &rarr; Transactions. If you see the same amount and Ref No., press Confirm. The order is then delivered automatically.</p>
+      {queue.map((o) => (
+        <div key={o.id} className="queue-item">
+          <div>
+            <div><b className="big-ish">&#8369;{Number(o.totalLocal).toFixed(2)}</b> &middot; Ref <code className="copyable" title="Click to copy" onClick={() => navigator.clipboard?.writeText(o.gcashRef)}>{o.gcashRef}</code></div>
+            <div className="small">{o.lines.map((l) => `${l.qty}x ${l.label} (${l.gameName})`).join(", ")}</div>
+            <div className="small muted">{o.id} &middot; {o.email} &middot; {new Date(o.createdAt).toLocaleString()}</div>
+          </div>
+          <div className="queue-actions">
+            <button className="btn primary sm" disabled={busy === o.id} onClick={() => act({ action: "confirmPayment", id: o.id })}>Confirm payment</button>
+            <button className="btn ghost sm" disabled={busy === o.id} onClick={() => { const reason = prompt("Why? The customer will see this.", "We couldn't find your GCash payment."); if (reason !== null) act({ action: "rejectPayment", id: o.id, reason }); }}>Not received</button>
+          </div>
+        </div>
+      ))}
+    </section>
+  );
+}
+
 function ManualQueue({ orders, call, reload }) {
   const queue = orders.filter((o) => o.status === "processing");
   const [notes, setNotes] = useState({});
@@ -147,8 +173,10 @@ export default function Admin() {
         <div className="card"><span className="muted small">Customers</span><div className="big">{data.stats.customers}</div></div>
         <div className="card"><span className="muted small">Needs review</span><div className="big accent">{data.stats.review}</div></div>
         <div className="card"><span className="muted small">To deliver</span><div className="big accent">{data.stats.processing}</div></div>
+        <div className="card"><span className="muted small">GCash to confirm</span><div className="big accent">{data.stats.verifying}</div></div>
       </div>
 
+      <PaymentQueue orders={data.orders} call={call} reload={load} />
       <ManualQueue orders={data.orders} call={call} reload={load} />
       <Routing data={data} call={call} reload={load} />
       <PromoAdmin promos={data.promos} call={call} reload={load} pointsOutstanding={data.pointsOutstanding} />
