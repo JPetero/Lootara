@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }) {
   const g = getGame((await params).slug);
-  return { title: g ? `${g.name} ${g.currency === "Wallet" ? "Gift Card" : g.currency} | Lootara` : "Lootara" };
+  return { title: g ? `${g.name} ${g.currency === "Wallet" ? "Gift Card" : g.currency} | GG Loot` : "GG Loot" };
 }
 
 export default async function GamePage({ params }) {

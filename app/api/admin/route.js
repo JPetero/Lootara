@@ -5,7 +5,7 @@ import { SUPPLIERS } from "@/lib/suppliers";
 import { limited } from "@/lib/ratelimit";
 
 // In live mode a real ADMIN_KEY (16+ chars) is mandatory; the dev default is refused.
-const KEY = process.env.ADMIN_KEY || (process.env.PAYMENTS_LIVE ? "" : "lootara-admin");
+const KEY = process.env.ADMIN_KEY || (process.env.PAYMENTS_LIVE ? "" : "ggloot-admin");
 
 function authed(req) {
   if (!KEY || (process.env.PAYMENTS_LIVE && KEY.length < 16)) return false;

@@ -30,7 +30,7 @@ export default function Header() {
       <header className={`header ${scrolled ? "scrolled" : ""}`}>
         <div className="wrap header-row">
           <Link href="/" className="logo">
-            <span className="logo-mark">◆</span> Lootara
+            <span className="logo-mark">◆</span> <span><span className="accent">GG</span> Loot</span>
           </Link>
           <nav className="nav">
             <Link href="/#shop">Shop</Link>

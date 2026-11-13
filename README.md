@@ -1,6 +1,6 @@
-﻿# Lootara: game top-ups & gift cards, worldwide
+﻿# GG Loot: game top-ups & gift cards, worldwide
 
-Run: `npm run dev`, then open http://localhost:3100. Admin is at `/admin` (key: the `ADMIN_KEY` env var, default `lootara-admin`. **Change it before going live.**)
+Run: `npm run dev`, then open http://localhost:3100. Admin is at `/admin` (key: the `ADMIN_KEY` env var, default `ggloot-admin`. **Change it before going live.**)
 
 ## How it works
 - `lib/catalog.js`: every game, amount and price (USD). Edit prices here.

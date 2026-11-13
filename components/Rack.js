@@ -19,11 +19,11 @@ export default function Rack({ games, categories }) {
   const [recent, setRecent] = useState([]);
   useEffect(() => {
     try {
-      const slugs = JSON.parse(localStorage.getItem("lootara-recent") || "[]");
+      const slugs = JSON.parse(localStorage.getItem("ggloot-recent") || "[]");
       setRecent(slugs.map((s) => {
         const g = games.find((x) => x.slug === s);
         if (!g || g.paused) return null;
-        const ids = JSON.parse(localStorage.getItem(`lootara-ids-${s}`) || "null");
+        const ids = JSON.parse(localStorage.getItem(`ggloot-ids-${s}`) || "null");
         return { ...g, id: ids ? Object.values(ids).filter(Boolean).join(" / ") : "" };
       }).filter(Boolean));
     } catch {}

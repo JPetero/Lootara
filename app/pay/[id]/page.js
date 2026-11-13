@@ -13,7 +13,7 @@ export default async function Pay({ params, searchParams }) {
     <div className="wrap narrow page center">
       <span className="eyebrow">Sandbox payment</span>
       <h1>{METHOD_LABELS[order.method]}</h1>
-      <p className="muted">This screen stands in for the real payment provider while Lootara is in demo mode. No money moves.</p>
+      <p className="muted">This screen stands in for the real payment provider while GG Loot is in demo mode. No money moves.</p>
       <SandboxPay id={order.id} token={order.token} amount={order.totalUsd} currency={order.currency} />
     </div>
   );

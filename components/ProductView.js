@@ -32,10 +32,10 @@ export default function ProductView({ game, paused }) {
   useEffect(() => {
     const s = params.get("sku");
     if (s && game.items.some((i) => i.sku === s)) setSku(s);
-    try { const saved = JSON.parse(localStorage.getItem(`lootara-ids-${game.slug}`) || "null"); if (saved) setFields(saved); } catch {}
+    try { const saved = JSON.parse(localStorage.getItem(`ggloot-ids-${game.slug}`) || "null"); if (saved) setFields(saved); } catch {}
     try {
-      const recent = JSON.parse(localStorage.getItem("lootara-recent") || "[]").filter((s) => s !== game.slug);
-      localStorage.setItem("lootara-recent", JSON.stringify([game.slug, ...recent].slice(0, 6)));
+      const recent = JSON.parse(localStorage.getItem("ggloot-recent") || "[]").filter((s) => s !== game.slug);
+      localStorage.setItem("ggloot-recent", JSON.stringify([game.slug, ...recent].slice(0, 6)));
     } catch {}
   }, []); // eslint-disable-line
   const item = game.items.find((i) => i.sku === sku);
@@ -48,7 +48,7 @@ export default function ProductView({ game, paused }) {
     for (const f of game.fields) if (!String(fields[f.key] || "").trim()) { setErr(`Enter your ${f.label}.`); return false; }
     for (const f of game.fields) if (f.pattern && !new RegExp(f.pattern).test(String(fields[f.key]).trim())) { setErr(`Check your ${f.label}${f.hint ? ` (${f.hint})` : ""}.`); return false; }
     setErr("");
-    try { if (game.fields.length) localStorage.setItem(`lootara-ids-${game.slug}`, JSON.stringify(fields)); } catch {}
+    try { if (game.fields.length) localStorage.setItem(`ggloot-ids-${game.slug}`, JSON.stringify(fields)); } catch {}
     return true;
   };
 

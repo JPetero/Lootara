@@ -14,20 +14,20 @@ export function StoreProvider({ initialCurrency, rates, children }) {
 
   useEffect(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem("lootara-cart") || "[]");
+      const saved = JSON.parse(localStorage.getItem("ggloot-cart") || "[]");
       if (Array.isArray(saved)) setCart(saved);
-      const c = localStorage.getItem("lootara-currency");
+      const c = localStorage.getItem("ggloot-currency");
       if (c && CURRENCIES[c]) setCurrencyState(c);
     } catch {}
   }, []);
 
   useEffect(() => {
-    try { localStorage.setItem("lootara-cart", JSON.stringify(cart)); } catch {}
+    try { localStorage.setItem("ggloot-cart", JSON.stringify(cart)); } catch {}
   }, [cart]);
 
   const setCurrency = (c) => {
     setCurrencyState(c);
-    try { localStorage.setItem("lootara-currency", c); } catch {}
+    try { localStorage.setItem("ggloot-currency", c); } catch {}
   };
 
   const add = useCallback((line) => {

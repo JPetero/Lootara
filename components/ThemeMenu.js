@@ -16,7 +16,7 @@ export default function ThemeMenu() {
   const ref = useRef(null);
 
   useEffect(() => {
-    try { const p = JSON.parse(localStorage.getItem("lootara-prefs") || "null"); if (p) setPrefs((x) => ({ ...x, ...p })); } catch {}
+    try { const p = JSON.parse(localStorage.getItem("ggloot-prefs") || "null"); if (p) setPrefs((x) => ({ ...x, ...p })); } catch {}
     const close = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
     document.addEventListener("pointerdown", close);
     return () => document.removeEventListener("pointerdown", close);
@@ -27,7 +27,7 @@ export default function ThemeMenu() {
     r.dataset.theme = prefs.theme;
     r.dataset.motion = prefs.motion;
     r.dataset.density = prefs.density;
-    try { localStorage.setItem("lootara-prefs", JSON.stringify(prefs)); } catch {}
+    try { localStorage.setItem("ggloot-prefs", JSON.stringify(prefs)); } catch {}
   }, [prefs]);
 
   const set = (k, v) => setPrefs((p) => ({ ...p, [k]: v }));

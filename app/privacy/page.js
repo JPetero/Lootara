@@ -1,4 +1,4 @@
-export const metadata = { title: "Privacy Policy | Lootara" };
+export const metadata = { title: "Privacy Policy | GG Loot" };
 
 const S = [
   ["What we collect", "Your email address, the player IDs you enter, your order details, approximate country (to show prices in your currency), and basic technical data for fraud prevention."],

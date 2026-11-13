@@ -7,7 +7,7 @@ import { getRates } from "@/lib/fx";
 import Link from "next/link";
 
 export const metadata = {
-  title: "Lootara: Game Top-ups & Gift Cards, Worldwide",
+  title: "GG Loot: Game Top-ups & Gift Cards, Worldwide",
   description: "Instant top-ups for Mobile Legends, Genshin, Marvel Rivals and more. Roblox, V-Bucks, PSN, Xbox and Steam cards delivered in seconds.",
 };
 
@@ -37,7 +37,7 @@ export default async function RootLayout({ children }) {
           <footer className="footer">
             <div className="wrap footer-grid">
               <div>
-                <div className="logo"><span className="logo-mark">◆</span> Lootara</div>
+                <div className="logo"><span className="logo-mark">◆</span> <span><span className="accent">GG</span> Loot</span></div>
                 <p className="muted">Game credits for every player, everywhere. Instant delivery, fair prices, local payments.</p>
               </div>
               <div>
@@ -57,7 +57,7 @@ export default async function RootLayout({ children }) {
               </div>
             </div>
             <div className="wrap footer-legal muted small">
-              © {new Date().getFullYear()} Lootara. All product names and trademarks belong to their respective owners. Lootara is an independent reseller and is not affiliated with any game publisher.
+              © {new Date().getFullYear()} GG Loot. All product names and trademarks belong to their respective owners. GG Loot is an independent reseller and is not affiliated with any game publisher.
             </div>
           </footer>
         </StoreProvider>

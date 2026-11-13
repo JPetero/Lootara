@@ -32,7 +32,7 @@ export default function Checkout() {
   const [pts, setPts] = useState({ stage: "idle", code: "", token: null, balance: 0, use: true, msg: "" });
 
   useEffect(() => { if (!methods.includes(method)) setMethod(methods[0]); }, [currency]); // eslint-disable-line
-  useEffect(() => { try { const e = localStorage.getItem("lootara-email"); if (e) setEmail(e); } catch {} }, []);
+  useEffect(() => { try { const e = localStorage.getItem("ggloot-email"); if (e) setEmail(e); } catch {} }, []);
   useEffect(() => { setPts((p) => ({ ...p, stage: "idle", token: null })); }, [email]);
 
   const promoUsd = promo ? Math.round(totalUsd * promo.percent) / 100 : 0;
@@ -58,7 +58,7 @@ export default function Checkout() {
   const submit = async (e) => {
     e.preventDefault();
     setBusy(true); setErr("");
-    try { localStorage.setItem("lootara-email", email); } catch {}
+    try { localStorage.setItem("ggloot-email", email); } catch {}
     const res = await fetch("/api/checkout", {
       method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({
